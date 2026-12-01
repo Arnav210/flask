@@ -27,3 +27,6 @@ python-docx
 # onnxruntime
 # opencv-python
 tzdata  # zoneinfo data for the bell schedule on slim images
+
+# Jarvis capture archive (api/jarvis_vision_api.py) reads and draws images; the rest of Jarvis is in requirements-jarvis.txt
+Pillow
