@@ -587,21 +587,17 @@ class UserAPI:
                                 "data": None
                             }, 500
                  
-        @token_required()
         def delete(self):
-            ''' Invalidate the current user's token by setting its expiry to 0 '''
-            current_user = g.current_user
+            ''' Log out: tell the browser to drop the login cookie.
+
+            No login is required. Logout only expires a cookie, so it needs no proof
+            of identity, and a stale cookie (expired, or from before a password
+            change) must still be clearable: it is HttpOnly in production, so the
+            frontend cannot remove it.
+            '''
             try:
-                # Generate a token with practically 0 age
-                token = jwt.encode(
-                    {"_uid": current_user._uid, 
-                     "exp": datetime.utcnow()},
-                    current_app.config["SECRET_KEY"],
-                    algorithm="HS256"
-                )
-                # You might want to log this action or take additional steps here
-                
-                # Prepare a response indicating the token has been invalidated
+                # The value plays no part in deleting a cookie; max_age=0 does.
+                token = ""
                 resp = Response("Token invalidated successfully")
                 is_production = os.environ.get('IS_PRODUCTION', 'false').lower() == 'true'
                 if is_production:
