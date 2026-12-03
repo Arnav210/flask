@@ -247,11 +247,9 @@ class UserAPI:
                     # Check if user was actually created in database despite create() returning None
                     db_user = User.query.filter_by(_uid=uid).first()
                     if db_user:
-                        if not account_types.needs_github_check(account_type):
-                            # an open sign-up (a guest): say it is taken, and show nothing about the account
-                            return {'message': f'User ID {uid} already exists. Log in with it to come back.'}, 409
-                        #print(f"User exists in DB but create returned None: {db_user.uid}")
-                        return jsonify(_without_password(db_user.read()))  # Return the user anyway
+                        # The name is taken: say so, and show nothing about that account (its email,
+                        # role, school or grades), whatever the account type
+                        return {'message': f'User ID {uid} already exists. Log in with it to come back.'}, 409
                     else:
                         return {'message': f'Processed {name}, either a format error or User ID {uid} is duplicate'}, 400
 
@@ -847,7 +845,8 @@ class UserAPI:
                     # Check if user was actually created in database
                     db_user = User.query.filter_by(_uid=uid).first()
                     if db_user:
-                        return jsonify(_without_password(db_user.read()))
+                        # The name is taken: say so, and show nothing about that account
+                        return {'message': f'User ID {uid} already exists. Log in with it to come back.'}, 409
                     else:
                         return {'message': f'Failed to create guest account for {uid}, username may already exist'}, 400
 
