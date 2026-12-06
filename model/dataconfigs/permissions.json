@@ -10,6 +10,7 @@
   "public": [
     "GET /",
     "POST /api/authenticate",
+    "DELETE /api/authenticate",
     "GET /api/congrats",
     "GET /api/dynamic/leaderboard",
     "GET /api/event",
@@ -116,7 +117,6 @@
     "GET /api/analytics/issues/<string:uid>",
     "GET /api/apexam",
     "POST /api/apexam",
-    "DELETE /api/authenticate",
     "GET /api/classrooms/",
     "POST /api/classrooms/",
     "DELETE /api/classrooms/<int:id>",
