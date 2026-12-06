@@ -189,7 +189,7 @@ def main():
         clients = {}
         for uid in PEOPLE:
             client = app.test_client()
-            with redirect_stdout(io.StringIO()):  # the login route prints the token it sets
+            with redirect_stdout(io.StringIO()):  # keeps any output from the login route out of the report
                 r = client.post("/api/authenticate", json={"uid": uid, "password": PASSWORD})
             if r.status_code != 200:
                 raise SystemExit(f"setup failed: {uid} could not log in ({r.status_code})")
