@@ -39,6 +39,7 @@ from api.snapshot_proxy import snapshot_proxy
 from api.rfid_api import rfid_api
 from api.presence_api import presence_api
 from api.event import event_api
+from api.jarvis_vision_api import jarvis_vision_api  # Jarvis capture archive and object-monitor history
 #from api.announcement import announcement_api ##temporary revert
 
 # database Initialization functions
@@ -103,6 +104,7 @@ app.register_blueprint(snapshot_proxy)  # Register the snapshot proxy API
 app.register_blueprint(rfid_api)  # Register the RFID attendance API
 app.register_blueprint(presence_api)  # Register the generic presence event API
 app.register_blueprint(event_api)  # Events: the Event Service (api/event.py)
+app.register_blueprint(jarvis_vision_api)  # Jarvis capture archive (api/jarvis_vision_api.py), Admin only
 # app.register_blueprint(announcement_api) ##temporary revert
 
 # Jokes file initialization

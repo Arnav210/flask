@@ -1,0 +1,23 @@
+# Optional dependencies for the Jarvis package (model/jarvis/) and api/jarvis_vision_api.py.
+# The Flask app and its Docker image do not need these: pip install -r requirements.txt is enough to boot.
+# Install with: pip install -r requirements-jarvis.txt   (Python >= 3.12)
+#
+# Derived from the imports in the merged code. Heavy, GPU or machine-specific stacks are listed but commented:
+# the source project pinned them per runtime in separate virtual environments (see its requirements/*-observed.txt),
+# because they conflict (numpy 1.26 for SAM3, numpy 2.x for speech). Do not install them all into one environment.
+
+# Needed by api/jarvis_vision_api.py for drawing mask overlays (Pillow itself is in requirements.txt)
+numpy
+opencv-python
+
+# Vision runtimes (one environment each)
+# mediapipe             # model/jarvis/vision/mediapipe_tracker.py, gesture_*.py
+# torch                 # model/jarvis/vision/sam3_process.py (plus the sam3 package, installed separately)
+# depth_anything_3      # model/jarvis/vision/depth_service.py (installed separately)
+# onnxruntime           # face privacy (model/jarvis/vision/face_privacy.py) and the text-to-speech engine
+
+# Audio runtimes
+# openwakeword          # model/jarvis/audio/jarvis_wake.py
+# sherpa-onnx           # model/jarvis/audio/jarvis_speaker.py (speaker identification)
+
+# Not Python packages, but required on the machine: ffmpeg/arecord/PipeWire, mpv, Piper, Ollama, systemd --user.
