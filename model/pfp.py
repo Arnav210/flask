@@ -3,6 +3,12 @@ import os
 from werkzeug.utils import secure_filename
 from __init__ import app
 
+def _pfp_path(user_uid, filename):
+    """The path of a user's picture, or None when the uid or filename would reach outside UPLOAD_FOLDER."""
+    root = os.path.realpath(app.config['UPLOAD_FOLDER'])
+    path = os.path.realpath(os.path.join(root, user_uid, filename))
+    return path if os.path.dirname(path) == os.path.join(root, user_uid) else None
+
 def pfp_base64_decode(user_id, user_pfp):
     """
     Reads a user's profile picture from the server.
@@ -17,7 +23,9 @@ def pfp_base64_decode(user_id, user_pfp):
     Returns:
     - str: The base64 encoded image if the user has a profile picture; otherwise, None.
     """
-    img_path = os.path.join(app.config['UPLOAD_FOLDER'], user_id, user_pfp)
+    img_path = _pfp_path(user_id, user_pfp)
+    if img_path is None:
+        return None
     try:
         with open(img_path, 'rb') as img_file:
             base64_encoded = base64.b64encode(img_file.read()).decode('utf-8')
@@ -70,8 +78,8 @@ def pfp_file_delete(user_uid, filename):
     - bool: True if the file was deleted successfully; otherwise, False.
     """
     try:
-        img_path = os.path.join(app.config['UPLOAD_FOLDER'], user_uid, filename)
-        if os.path.exists(img_path):
+        img_path = _pfp_path(user_uid, filename)
+        if img_path and os.path.exists(img_path):
             os.remove(img_path)
         # Success is when the file does not exist after calling this function
         return True 
