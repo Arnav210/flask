@@ -92,6 +92,8 @@
     "POST /api/gemini/upload"
   ],
   "device_key": [
+    "POST /api/jarvis/event",
+    "PUT /api/jarvis/state",
     "POST /api/presence/event",
     "GET /api/presence/rooms/<int:room_id>/taps/pending",
     "POST /api/rfid/scan"
@@ -192,6 +194,9 @@
     "GET /api/id",
     "DELETE /api/id/pfp",
     "GET /api/id/pfp",
+    "GET /api/jarvis/events",
+    "GET /api/jarvis/occupancy",
+    "GET /api/jarvis/state",
     "PUT /api/id/pfp",
     "DELETE /api/microblog",
     "GET /api/microblog",

@@ -1,0 +1,16 @@
+{
+  "event_types": ["new_object", "object_missing", "object_returned", "person_count_changed"],
+  "timezone": "America/Los_Angeles",
+  "limits": {
+    "event_id": 64,
+    "device_id": 64,
+    "run_id": 120,
+    "message": 500,
+    "event_data_bytes": 20000,
+    "state_objects_bytes": 200000,
+    "max_person_count": 1000,
+    "max_future_skew_seconds": 120,
+    "page_default": 50,
+    "page_max": 200
+  }
+}

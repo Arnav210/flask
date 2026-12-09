@@ -10,6 +10,7 @@ something, or what a form offers, reads these files; it does not name a role, a 
 | `schools.json` | The schools a student can choose at sign-up | `model/schools.py` | `GET /api/signup-options` |
 | `permissions.json` | Who may make each request: open to anyone, any signed-in account, or only some roles | `model/permissions.py` | not sent |
 | `event_rules.json` | The event lifecycle, what each status allows, who may publish, an event's own roles, features, file kinds and sizes, the check-in code length, the S3 prefix, field size limits | `model/event_rules.py` | `GET /api/event/options` |
+| `jarvis.json` | The event types the Jarvis monitor may report, the room's timezone (where a day starts in the occupancy summary), and the size and paging limits | `model/jarvis_rules.py` | not sent |
 
 Each file is added to this folder in the change that makes its values data. Data files that are not
 here yet: `model/presence_schedules.json`, the starter bell schedules for the presence system.
@@ -95,6 +96,16 @@ block in `nginx_flask_8587.conf`, whose `client_max_body_size 14m` must stay at 
 `page_path` pattern and the column sizes the model owns (`title` and `page_path` 120, `notice` 280, `alt` 200), so
 the Event Builder checks an event with the same numbers. `python scripts/verify/verify_events.py` checks the
 service, including edited copies of this file, which it writes to a temporary folder.
+
+## jarvis.json
+
+The rules of the Jarvis API (`/api/jarvis`, `api/jarvis_api.py`), read by `model/jarvis_rules.py`.
+
+| Key | Meaning |
+|---|---|
+| `event_types` | The kinds of event the Mac Mini's object monitor may report. Any other is refused with a 400. |
+| `timezone` | The room's zone. It decides where a day starts and ends in `GET /api/jarvis/occupancy`. |
+| `limits` | The longest `event_id`, `device_id`, `run_id` and `message` (characters); the largest event `data` and state `objects` (bytes of JSON); the highest `person_count` believed; how many seconds a device clock may run ahead before the server's receive time is used; and the default and largest page of `GET /api/jarvis/events`. |
 
 ## permissions.json
 

@@ -1,0 +1,89 @@
+# Jarvis API walkthrough (monitor events, state, occupancy).
+# Select the REST Client environment, then send each numbered request top to bottom,
+# checking the expected status in its heading. Device requests (1, 2, 3, 4) prompt for the device
+# key (JARVIS_API_KEY in the server's .env); never write it into this file.
+# Creates real rows in the selected environment: two events and the current state.
+@eventId = demo-{{$guid}}
+
+### 1. Report an event as the Mac Mini (expect 201; 401 without the key; 400 for a bad type, time or data)
+# @prompt deviceKey Enter the Jarvis device key
+POST {{baseUrl}}/api/jarvis/event
+X-API-Key: {{deviceKey}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "event_id": "{{eventId}}",
+  "event": "person_count_changed",
+  "time": "2026-10-22T19:03:11.250Z",
+  "message": "People in room: 2 -> 3",
+  "data": {"previous": 2, "current": 3},
+  "run_id": "2026-10-22_12-03-00",
+  "device_id": "mini-1"
+}
+
+### 2. Send the same event again (expect 200 with the stored event; nothing is added)
+# @prompt deviceKey Enter the Jarvis device key
+POST {{baseUrl}}/api/jarvis/event
+X-API-Key: {{deviceKey}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "event_id": "{{eventId}}",
+  "event": "person_count_changed",
+  "time": "2026-10-22T19:03:11.250Z",
+  "data": {"previous": 2, "current": 3}
+}
+
+### 3. Replace the current state (expect 200 with the state; person_count may be null)
+# @prompt deviceKey Enter the Jarvis device key
+PUT {{baseUrl}}/api/jarvis/state
+X-API-Key: {{deviceKey}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "person_count": 3,
+  "objects": {"laptop": {"present": true}},
+  "last_run_id": "2026-10-22_12-03-00"
+}
+
+### 4. A body that is not a JSON object (expect 400 {"message": ...})
+# @prompt deviceKey Enter the Jarvis device key
+POST {{baseUrl}}/api/jarvis/event
+X-API-Key: {{deviceKey}}
+Content-Type: application/json
+Accept: application/json
+
+[]
+
+### 5. Authenticate as any user (expect 200); the reads below need a login
+# @name login
+# @prompt uid Enter your user ID
+# @prompt password Enter your password
+POST {{baseUrl}}/api/authenticate
+Content-Type: application/json
+Accept: application/json
+
+{
+  "uid": "{{uid}}",
+  "password": "{{password}}"
+}
+
+### 6. Read the current state (expect 200; state_available is false until the Mini has reported)
+GET {{baseUrl}}/api/jarvis/state
+Accept: application/json
+
+### 7. Read the newest events (expect 200: recent_events oldest first, total_events, has_more, next_before)
+# limit 1 to 200 (default 50); type is one of event_types in model/dataconfigs/jarvis.json
+GET {{baseUrl}}/api/jarvis/events?limit=10&type=person_count_changed
+Accept: application/json
+
+### 8. Read the next older page (expect 200; send next_before from the previous answer as before)
+GET {{baseUrl}}/api/jarvis/events?limit=10&before=1
+Accept: application/json
+
+### 9. Read a day's occupancy (expect 200: observations, peak, latest_observation; 400 for a bad day)
+GET {{baseUrl}}/api/jarvis/occupancy?day=2026-10-22
+Accept: application/json
